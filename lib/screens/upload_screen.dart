@@ -1,7 +1,9 @@
 // upload_screen.dart
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
+
 import '../models/paper.dart';
 import '../models/enums.dart';
 import '../app_state.dart';
@@ -44,7 +46,7 @@ class _UploadScreenState extends State<UploadScreen> {
     'Business'
   ];
 
-  final List<String> _years = ['2024', '2023', '2022', '2021', '2020'];
+  final List<String> _years = ['2025','2024', '2023', '2022', '2021', '2020'];
   final List<String> _popularTags = [
     'final',
     'midterm',
@@ -64,9 +66,36 @@ class _UploadScreenState extends State<UploadScreen> {
         setState(() {
           _selectedFile = result.files.first;
         });
+
+        // Extract text from the file
+        await _extractTextFromFile();
       }
     } catch (e) {
       _showError('Failed to pick file: $e');
+    }
+  }
+
+  Future<void> _extractTextFromFile() async {
+    if (_selectedFile == null) return;
+
+    try {
+      String extractedText = '';
+
+      if (_selectedFile!.extension?.toLowerCase() == 'txt') {
+        // Read text file
+        final file = File(_selectedFile!.path!);
+        extractedText = await file.readAsString();
+      } else {
+        // For other file types, show a message to enter content manually
+        extractedText = 'Please enter the content of your ${_selectedFile!.extension?.toUpperCase()} file manually in the field below.';
+      }
+
+      setState(() {
+        _content = extractedText;
+        _contentController.text = extractedText;
+      });
+    } catch (e) {
+      _showError('Failed to read file: $e');
     }
   }
 

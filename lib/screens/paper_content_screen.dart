@@ -139,60 +139,106 @@ class PaperContentScreen extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     if (paper.content == null || paper.content!.isEmpty) {
-      return Card(
-        elevation: 2,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Icon(
-                Icons.description_outlined,
-                size: 64,
-                color: Colors.grey[400],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'No content available',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Colors.grey[600],
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'The content for this paper has not been added yet.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[500],
-                    ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Icon(
+              Icons.description_outlined,
+              size: 64,
+              color: Colors.grey[400],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No content available',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'The content for this paper has not been added yet.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[500],
+                  ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       );
     }
 
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Paper Content',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Text(
+        paper.content!,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              height: 1.5,
+              fontSize: 16,
             ),
-            const SizedBox(height: 16),
-            Text(
-              paper.content!,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    height: 1.5,
+      ),
+    );
+  }
+
+  void _showPaperDetails(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(paper.title),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Chip(
+                    label: Text(paper.levelString),
+                    backgroundColor: EduColors.primaryBlue.withOpacity(0.1),
+                    labelStyle: TextStyle(
+                      color: EduColors.primaryBlue,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-            ),
-          ],
+                  const SizedBox(width: 8),
+                  Chip(
+                    label: Text(paper.contentTypeString),
+                    backgroundColor: Colors.green.withOpacity(0.1),
+                    labelStyle: const TextStyle(
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text('Subject: ${paper.subject}'),
+              Text('Year: ${paper.year}'),
+              if (paper.description != null) ...[
+                const SizedBox(height: 12),
+                Text('Description:', style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(paper.description!),
+              ],
+              const SizedBox(height: 12),
+              Text('Uploaded by: ${paper.uploaderName}'),
+              Text('Upload Date: ${paper.uploadDate.toString().split(' ')[0]}'),
+              if (paper.tags.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text('Tags:', style: const TextStyle(fontWeight: FontWeight.bold)),
+                Wrap(
+                  spacing: 4,
+                  children: paper.tags.map((tag) => Chip(label: Text(tag))).toList(),
+                ),
+              ],
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

@@ -226,7 +226,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
         Text('${appState.getUserDownloadCount(paper.id) > 0 ? 1 : 0}',
             style: Theme.of(context).textTheme.bodySmall),
         const Spacer(),
-        if (paper.status != 'approved' && !isUploader) ...[
+        // Show View button for admins on all papers, or for approved papers for regular users
+        if (isAdmin || paper.status == 'approved') ...[
+          TextButton.icon(
+            onPressed: () => _openPaper(context, paper),
+            icon: const Icon(Icons.visibility, size: 16),
+            label: const Text('View'),
+          ),
+          const SizedBox(width: 8),
+        ],
+        if (paper.status != 'approved' && !isUploader && !isAdmin) ...[
           Chip(
             label: const Text('Pending Approval'),
             backgroundColor: Colors.orange.shade100,
@@ -245,13 +254,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
           ),
-        ] else if (paper.status == 'approved') ...[
-          TextButton.icon(
-            onPressed: () => _openPaper(context, paper),
-            icon: const Icon(Icons.visibility, size: 16),
-            label: const Text('View'),
-          ),
-          const SizedBox(width: 8),
+        ] else if (paper.status == 'approved' || isAdmin) ...[
           ElevatedButton.icon(
             onPressed: () => _downloadPaper(context, paper, appState),
             icon: hasDownloaded
