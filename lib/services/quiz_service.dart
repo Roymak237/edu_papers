@@ -50,7 +50,7 @@ class QuizService {
   }
 
   Future<List<Question>> _generateQuestionsFromAI(String prompt) async {
-    const apiKey = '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';
+    const apiKey = String.fromEnvironment('OPENAI_API_KEY', defaultValue: '');
     const apiUrl = 'https://api.openai.com/v1/chat/completions';
 
     try {
